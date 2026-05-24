@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STM Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="orb orb-one"></div>
+  <div class="orb orb-two"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-mark">STM</div>
+        <div>
+          <h1>STM Journal</h1>
+          <p>Premium Trading Dashboard</p>
+        </div>
+      </div>
+      <nav class="nav-stack">
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#add-trade">Add Trade</a>
+        <a href="#history">Trade History</a>
+        <a href="#export">Export</a>
+      </nav>
+      <div class="sync-card">
+        <span class="pulse"></span>
+        <div>
+          <strong>Autosaved locally</strong>
+          <small id="storageStatus">Ready</small>
+        </div>
+      </div>
+      <div class="side-note">
+        <strong>Important</strong>
+        <p>This static version stores data in this browser. For cross-device login sync, connect Supabase/Firebase later.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="dashboard" class="hero panel">
+        <div>
+          <p class="eyebrow">Trading performance system</p>
+          <h2>Track execution. Measure edge. Export clean reports.</h2>
+          <p class="hero-copy">Your trades are saved automatically and the dashboard recalculates instantly when you add, edit, or delete a trade.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" id="quickAddBtn">+ Add Trade</button>
+          <button class="btn ghost" id="downloadExcelTop">Download Excel</button>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Performance KPIs">
+        <article class="kpi-card"><span>Total Trades</span><strong id="totalTrades">0</strong><small id="tradeCountSub">No trades yet</small></article>
+        <article class="kpi-card accent"><span>Net Result</span><strong id="netR">0R</strong><small id="netRSub">Overall outcome</small></article>
+        <article class="kpi-card"><span>Win Rate</span><strong id="winRate">0%</strong><small id="winLossSub">0 W / 0 L</small></article>
+        <article class="kpi-card"><span>Profit Factor</span><strong id="profitFactor">0.00</strong><small>Gross profit ÷ gross loss</small></article>
+        <article class="kpi-card"><span>Avg R / Trade</span><strong id="avgR">0R</strong><small>Expectancy per trade</small></article>
+        <article class="kpi-card danger"><span>Max Drawdown</span><strong id="maxDD">0R</strong><small>Worst equity pullback</small></article>
+        <article class="kpi-card"><span>This Month</span><strong id="currentMonthR">0R</strong><small id="currentMonthLabel">Current month result</small></article>
+        <article class="kpi-card"><span>Best / Worst</span><strong id="bestWorst">0R / 0R</strong><small>Single-trade range</small></article>
+      </section>
+
+      <section class="chart-grid">
+        <article class="panel chart-panel wide">
+          <div class="section-head">
+            <div><p class="eyebrow">Equity curve</p><h3>Cumulative R</h3></div>
+          </div>
+          <canvas id="equityChart" height="125"></canvas>
+        </article>
+        <article class="panel chart-panel">
+          <div class="section-head"><div><p class="eyebrow">Distribution</p><h3>Wins vs Losses</h3></div></div>
+          <canvas id="resultChart" height="200"></canvas>
+        </article>
+        <article class="panel chart-panel">
+          <div class="section-head"><div><p class="eyebrow">Monthly output</p><h3>R by Month</h3></div></div>
+          <canvas id="monthChart" height="200"></canvas>
+        </article>
+        <article class="panel chart-panel">
+          <div class="section-head"><div><p class="eyebrow">Market quality</p><h3>R by Pair</h3></div></div>
+          <canvas id="pairChart" height="200"></canvas>
+        </article>
+      </section>
+
+      <section id="add-trade" class="panel form-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Execution log</p>
+            <h3 id="formTitle">Add New Trade</h3>
+          </div>
+          <button class="btn ghost small" id="resetFormBtn">Reset</button>
+        </div>
+        <form id="tradeForm" class="trade-form">
+          <input type="hidden" id="tradeId" />
+          <label>Date <input type="date" id="date" required /></label>
+          <label>Pair
+            <select id="pair" required></select>
+          </label>
+          <label>Session
+            <select id="session"></select>
+          </label>
+          <label>Direction
+            <select id="direction"></select>
+          </label>
+          <label>Setup
+            <select id="setup" required></select>
+          </label>
+          <label>Risk Amount <input type="number" id="riskAmount" step="0.01" placeholder="Optional" /></label>
+          <label>Entry <input type="number" id="entry" step="0.00001" placeholder="Optional" /></label>
+          <label>Stop Loss <input type="number" id="stopLoss" step="0.00001" placeholder="Optional" /></label>
+          <label>Target <input type="number" id="target" step="0.00001" placeholder="Optional" /></label>
+          <label>R Multiple <input type="number" id="rMultiple" step="0.01" placeholder="-1, 0, 2, 3" required /></label>
+          <label>Mistake Tag
+            <select id="mistakeTag"></select>
+          </label>
+          <label>Screenshot Link <input type="url" id="screenshotLink" placeholder="https://..." /></label>
+          <label class="full">Notes <textarea id="notes" rows="3" placeholder="What happened? Entry reason, emotion, execution mistake..."></textarea></label>
+          <div class="form-actions full">
+            <button class="btn primary" type="submit" id="saveTradeBtn">Save Trade</button>
+            <button class="btn danger-soft" type="button" id="cancelEditBtn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="history" class="panel history-panel">
+        <div class="section-head stacked-mobile">
+          <div>
+            <p class="eyebrow">History</p>
+            <h3>Trade Log</h3>
+          </div>
+          <div class="history-tools">
+            <input id="searchInput" class="tool-input" placeholder="Search pair, setup, notes..." />
+            <select id="pairFilter" class="tool-input"></select>
+            <select id="resultFilter" class="tool-input">
+              <option value="all">All results</option>
+              <option value="win">Wins</option>
+              <option value="loss">Losses</option>
+              <option value="be">Breakeven</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Date</th><th>Pair</th><th>Setup</th><th>Session</th><th>Direction</th><th>R</th><th>Outcome</th><th>Notes</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tradeTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="export" class="panel export-panel">
+        <div>
+          <p class="eyebrow">Export / backup</p>
+          <h3>Download your journal</h3>
+          <p>Export creates an Excel workbook with Dashboard, Trade Log, Summary, Inputs, and How to Use sheets using your current logged data.</p>
+        </div>
+        <div class="export-actions">
+          <button class="btn primary" id="downloadExcelBtn">Download Excel Template</button>
+          <button class="btn ghost" id="downloadJsonBtn">Backup JSON</button>
+          <label class="btn ghost file-btn">Import JSON <input id="importJsonInput" type="file" accept="application/json" hidden /></label>
+          <button class="btn danger-soft" id="clearAllBtn">Clear All Data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
